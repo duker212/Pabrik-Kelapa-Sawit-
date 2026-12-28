@@ -67,11 +67,11 @@ try {
   if (typeof L === "undefined") { throw new Error("js/leaflet.js gagal dimuat"); }
   var map = L.map("map", { zoomControl: false, minZoom: 1, maxZoom: 20 }).setView([-2.8857, 107.848], 10);
   L.control.zoom({ position: "bottomleft" }).addTo(map);
-   var satUrl = "https://" + "https://google.com" + "/vt/lyrs=s&x={x}&y={y}&z={z}";
-  var osmUrl = "https://" + "tile.openstreetmap.org" + "/{z}/{x}/{y}.png";
+  var satHost = ["mt1", "google", "com"].join(".");
+  var osmHost = ["tile", "openstreetmap", "org"].join(".");
   var basemaps = {
-    satelit: L.tileLayer(satUrl, { maxZoom: 20, maxNativeZoom: 19, attribution: "Google Satellite" }),
-    terang: L.tileLayer(osmUrl, { maxZoom: 19, attribution: "OpenStreetMap" })
+    satelit: L.tileLayer("https://" + satHost + "/vt/lyrs=s&x={x}&y={y}&z={z}", { maxZoom: 20, maxNativeZoom: 19, attribution: "Google Satellite" }),
+    terang: L.tileLayer("https://" + osmHost + "/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "OpenStreetMap" })
   };
   var activeBasemap = "satelit";
   basemaps.satelit.addTo(map);
@@ -178,8 +178,3 @@ try {
   renderIsochrones();
   if (isoLayer && isoLayer.getBounds().isValid()) { map.fitBounds(isoLayer.getBounds()); }
 } catch (err) {
-  document.getElementById("counter").textContent = "Error: " + err.message;
-}
-</script>
-</body>
-</html>
