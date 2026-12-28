@@ -67,9 +67,11 @@ try {
   if (typeof L === "undefined") { throw new Error("js/leaflet.js gagal dimuat"); }
   var map = L.map("map", { zoomControl: false, minZoom: 1, maxZoom: 20 }).setView([-2.8857, 107.848], 10);
   L.control.zoom({ position: "bottomleft" }).addTo(map);
+   var satUrl = "https://" + "https://google.com" + "/vt/lyrs=s&x={x}&y={y}&z={z}";
+  var osmUrl = "https://" + "tile.openstreetmap.org" + "/{z}/{x}/{y}.png";
   var basemaps = {
-    satelit: L.tileLayer("https://google.com{x}&y={y}&z={z}", { maxZoom: 20, maxNativeZoom: 19, attribution: "Google Satellite" }),
-    terang: L.tileLayer("https://openstreetmap.org{z}/{x}/{y}.png", { maxZoom: 19, attribution: "OpenStreetMap" })
+    satelit: L.tileLayer(satUrl, { maxZoom: 20, maxNativeZoom: 19, attribution: "Google Satellite" }),
+    terang: L.tileLayer(osmUrl, { maxZoom: 19, attribution: "OpenStreetMap" })
   };
   var activeBasemap = "satelit";
   basemaps.satelit.addTo(map);
