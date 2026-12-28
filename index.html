@@ -20,8 +20,10 @@
 
     html, body, #map {
       width: 100%;
+      height: 100vh;
       height: 100dvh;
       overflow: hidden;
+      background: #e2e8f0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       color: var(--text-main);
     }
@@ -89,7 +91,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease;
+      transition: background 0.18s ease, color 0.18s ease;
     }
 
     .chip:hover { background: rgba(15, 23, 42, 0.08); }
@@ -231,24 +233,26 @@
   <script src="data/WaktutempuhkePabrikmenit_1.js"></script>
   <script src="data/PerusahaanKelapaSawit_2.js"></script>
   <script>
+    const sw = L.latLng(-3.124247339892785, 107.58464467867864);
+    const ne = L.latLng(-2.6472076269763662, 108.11133546375575);
     const map = L.map("map", {
       zoomControl: false,
       minZoom: 1,
       maxZoom: 20
-    }).fitBounds([
-      [-3.124247339892785, 107.58464467867864],
-      [-2.6472076269763662, 108.11133546375575]
-    ]);
+    }).fitBounds(L.latLngBounds(sw, ne));
 
     L.control.zoom({ position: "bottomleft" }).addTo(map);
 
+    const satUrl = "https:/" + "/https://google.com{x}&y={y}&z={z}";
+    const osmUrl = "https:/" + "/tile.openstreetmap.org/{z}/{x}/{y}.png";
+
     const basemaps = {
-      satelit: L.tileLayer("https://google.com{x}&y={y}&z={z}", {
+      satelit: L.tileLayer(satUrl, {
         maxZoom: 20,
         maxNativeZoom: 19,
         attribution: "Google Satellite"
       }),
-      terang: L.tileLayer("https://openstreetmap.org{z}/{x}/{y}.png", {
+      terang: L.tileLayer(osmUrl, {
         maxZoom: 19,
         attribution: "&copy; OpenStreetMap"
       })
@@ -275,14 +279,13 @@
       infoCard.classList.add("open");
     }
 
-    document.getElementById("closeCard").addEventListener("click", () => {
+    document.getElementById("closeCard").addEventListener("click", function () {
       infoCard.classList.remove("open");
     });
 
-    map.on("click", () => infoCard.classList.remove("open"));
-
-    let selectedMins = "all";
-    let isoLayer = null;
+    map.on("click", function () {
+      infoCard.classList.remove("open");
+    });
 
     const isoData = typeof json_WaktutempuhkePabrikmenit_1 !== "undefined"
       ? json_WaktutempuhkePabrikmenit_1
@@ -292,19 +295,23 @@
       ? json_PerusahaanKelapaSawit_2
       : { type: "FeatureCollection", features: [] };
 
+    let selectedMins = "all";
+    let isoLayer = null;
+    let millLayer = null;
+
     function renderIsochrones() {
       if (isoLayer) map.removeLayer(isoLayer);
 
       const filtered = {
         type: "FeatureCollection",
-        features: isoData.features.filter((f) => {
+        features: isoData.features.filter(function (f) {
           const val = String(f.properties && f.properties.AA_MINS != null ? f.properties.AA_MINS : "");
           return selectedMins === "all" || val === selectedMins;
         })
       };
 
       isoLayer = L.geoJSON(filtered, {
-        style: (feature) => {
+        style: function (feature) {
           const val = String(feature.properties && feature.properties.AA_MINS != null ? feature.properties.AA_MINS : "");
           return {
             stroke: true,
@@ -315,19 +322,26 @@
             fillOpacity: 0.42
           };
         },
-        onEachFeature: (feature, layer) => {
+        onEachFeature: function (feature, layer) {
           layer.on({
-            mouseover: (e) => e.target.setStyle({ fillOpacity: 0.68, weight: 1.5 }),
-            mouseout: (e) => isoLayer.resetStyle(e.target),
-            click: (e) => {
+            mouseover: function (e) {
+              e.target.setStyle({ fillOpacity: 0.68, weight: 1.5 });
+            },
+            mouseout: function (e) {
+              isoLayer.resetStyle(e.target);
+            },
+            click: function (e) {
               L.DomEvent.stopPropagation(e);
               const mins = feature.properties && feature.properties.AA_MINS != null ? feature.properties.AA_MINS : "-";
               showCard(
                 "Zona Waktu Tempuh",
-                `${mins} menit ke pabrik`,
+                mins + " menit ke pabrik",
                 "Area jangkauan perjalanan berdasarkan jaringan jalan."
               );
-              map.flyToBounds(e.target.getBounds(), { padding:, duration: 0.6 });
+              map.flyToBounds(e.target.getBounds(), {
+                padding: L.point(30, 30),
+                duration: 0.6
+              });
             }
           });
         }
@@ -339,21 +353,8 @@
     const datalist = document.getElementById("pabrikList");
     const millIndex = new Map();
 
-    const millLayer = L.geoJSON(millData, {
-      pointToLayer: (feature, latlng) => {
+    millLayer = L.geoJSON(millData, {
+      pointToLayer: function (feature, latlng) {
         const nama = feature.properties ? feature.properties.Nama : "";
         if (nama && !millIndex.has(nama)) {
-          millIndex.set(nama, { latlng, props: feature.properties });
-          const opt = document.createElement("option");
-          opt.value = nama;
-          datalist.appendChild(opt);
-        }
-        return L.circleMarker(latlng, {
-          radius: 6,
-          color: "#ffffff",
-          weight: 2,
-          fillColor: "#0f172a",
-          fillOpacity: 0.95
-        });
-      },
-      onEachFeature: (feature, layer) => {
+          millIndex.set(nama, { latlng: latlng, props: feature.properties });
