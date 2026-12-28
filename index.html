@@ -243,14 +243,14 @@
     L.control.zoom({ position: "bottomleft" }).addTo(map);
 
     const basemaps = {
-      satelit: L.tileLayer("https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}", {
+      satelit: L.tileLayer("https://google.com{x}&y={y}&z={z}", {
         maxZoom: 20,
         maxNativeZoom: 19,
         attribution: "Google Satellite"
       }),
-      terang: L.tileLayer("https://{s}about:sanitized{z}/{x}/{y}{r}.png", {
-        maxZoom: 20,
-        attribution: "&copy; OpenStreetMap &copy; CARTO"
+      terang: L.tileLayer("https://openstreetmap.org{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap"
       })
     };
 
@@ -284,21 +284,28 @@
     let selectedMins = "all";
     let isoLayer = null;
 
+    const isoData = typeof json_WaktutempuhkePabrikmenit_1 !== "undefined"
+      ? json_WaktutempuhkePabrikmenit_1
+      : { type: "FeatureCollection", features: [] };
+
+    const millData = typeof json_PerusahaanKelapaSawit_2 !== "undefined"
+      ? json_PerusahaanKelapaSawit_2
+      : { type: "FeatureCollection", features: [] };
+
     function renderIsochrones() {
       if (isoLayer) map.removeLayer(isoLayer);
 
-      const raw = window.json_WaktutempuhkePabrikmenit_1 || { type: "FeatureCollection", features: [] };
       const filtered = {
         type: "FeatureCollection",
-        features: raw.features.filter((f) => {
-          const val = String(f.properties?.AA_MINS ?? "");
+        features: isoData.features.filter((f) => {
+          const val = String(f.properties && f.properties.AA_MINS != null ? f.properties.AA_MINS : "");
           return selectedMins === "all" || val === selectedMins;
         })
       };
 
       isoLayer = L.geoJSON(filtered, {
         style: (feature) => {
-          const val = String(feature.properties?.AA_MINS ?? "");
+          const val = String(feature.properties && feature.properties.AA_MINS != null ? feature.properties.AA_MINS : "");
           return {
             stroke: true,
             color: "#ffffff",
@@ -314,7 +321,7 @@
             mouseout: (e) => isoLayer.resetStyle(e.target),
             click: (e) => {
               L.DomEvent.stopPropagation(e);
-              const mins = feature.properties?.AA_MINS ?? "-";
+              const mins = feature.properties && feature.properties.AA_MINS != null ? feature.properties.AA_MINS : "-";
               showCard(
                 "Zona Waktu Tempuh",
                 `${mins} menit ke pabrik`,
@@ -325,15 +332,16 @@
           });
         }
       }).addTo(map);
+
+      if (millLayer) millLayer.bringToFront();
     }
 
-    const millRaw = window.json_PerusahaanKelapaSawit_2 || { type: "FeatureCollection", features: [] };
     const datalist = document.getElementById("pabrikList");
     const millIndex = new Map();
 
-    const millLayer = L.geoJSON(millRaw, {
+    const millLayer = L.geoJSON(millData, {
       pointToLayer: (feature, latlng) => {
-        const nama = feature.properties?.Nama;
+        const nama = feature.properties ? feature.properties.Nama : "";
         if (nama && !millIndex.has(nama)) {
           millIndex.set(nama, { latlng, props: feature.properties });
           const opt = document.createElement("option");
@@ -349,9 +357,3 @@
         });
       },
       onEachFeature: (feature, layer) => {
-        layer.on({
-          mouseover: (e) => e.target.setRadius(8),
-          mouseout: (e) => e.target.setRadius(6),
-          click: (e) => {
-            L.DomEvent.stopPropagation(e);
-            const p = feature.properties || {};
