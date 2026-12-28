@@ -178,3 +178,9 @@ try {
   renderIsochrones();
   if (isoLayer && isoLayer.getBounds().isValid()) { map.fitBounds(isoLayer.getBounds()); }
 } catch (err) {
+  } catch (err) {
+  document.getElementById("counter").textContent = "Error: " + err.message;
+}
+</script>
+</body>
+</html>
