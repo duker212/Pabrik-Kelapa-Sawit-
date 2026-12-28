@@ -11,9 +11,9 @@ html, body, #map { width: 100%; height: 100vh; height: 100dvh; overflow: hidden;
 .glass { background: rgba(255,255,255,0.84); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.65); box-shadow: 0 10px 30px rgba(15,23,42,0.14); border-radius: 16px; }
 .top-bar { position: fixed; top: 14px; left: 14px; right: 14px; z-index: 1000; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; pointer-events: none; }
 .top-bar > * { pointer-events: auto; }
-.brand { padding: 10px 14px; }
+.brand { padding: 10px 14px; max-width: 420px; }
 .brand h1 { font-size: 15px; font-weight: 700; }
-.brand span { font-size: 12px; color: #475569; }
+.brand span { font-size: 12px; color: #475569; word-break: break-word; }
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px; }
 .chip { border: 0; background: transparent; color: #0f172a; font-size: 12px; font-weight: 600; padding: 7px 11px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
 .chip:hover { background: rgba(15,23,42,0.08); }
@@ -58,129 +58,121 @@ html, body, #map { width: 100%; height: 100vh; height: 100dvh; overflow: hidden;
   <h2 id="infoTitle" class="info-title"></h2>
   <p id="infoDesc" class="info-desc"></p>
 </aside>
+<script>
+window.onerror = function (msg, src, line) {
+  document.getElementById("counter").textContent = "Err baris " + line + ": " + msg;
+};
+</script>
 <script src="js/leaflet.js"></script>
 <script src="data/WaktutempuhkePabrikmenit_1.js"></script>
 <script src="data/PerusahaanKelapaSawit_2.js"></script>
 <script>
-try {
-  var counterEl = document.getElementById("counter");
-  if (typeof L === "undefined") { throw new Error("js/leaflet.js gagal dimuat"); }
-  var map = L.map("map", { zoomControl: false, minZoom: 1, maxZoom: 20 }).setView([-2.8857, 107.848], 10);
-  L.control.zoom({ position: "bottomleft" }).addTo(map);
-  var satHost = ["mt1", "google", "com"].join(".");
-  var osmHost = ["tile", "openstreetmap", "org"].join(".");
-  var basemaps = {
-    satelit: L.tileLayer("https://" + satHost + "/vt/lyrs=s&x={x}&y={y}&z={z}", { maxZoom: 20, maxNativeZoom: 19, attribution: "Google Satellite" }),
-    terang: L.tileLayer("https://" + osmHost + "/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "OpenStreetMap" })
-  };
-  var activeBasemap = "satelit";
-  basemaps.satelit.addTo(map);
-  var colorMap = { "20": "#2563eb", "40": "#10b981", "60": "#ec4899" };
-  var infoCard = document.getElementById("infoCard");
-  var infoBadge = document.getElementById("infoBadge");
-  var infoTitle = document.getElementById("infoTitle");
-  var infoDesc = document.getElementById("infoDesc");
-  function showCard(badge, title, desc) {
-    infoBadge.textContent = badge;
-    infoTitle.textContent = title;
-    infoDesc.textContent = desc || "Tidak ada keterangan tambahan.";
-    infoCard.classList.add("open");
-  }
-  document.getElementById("closeCard").onclick = function () { infoCard.classList.remove("open"); };
-  map.on("click", function () { infoCard.classList.remove("open"); });
-  var isoData = typeof json_WaktutempuhkePabrikmenit_1 !== "undefined" ? json_WaktutempuhkePabrikmenit_1 : { type: "FeatureCollection", features: [] };
-  var millData = typeof json_PerusahaanKelapaSawit_2 !== "undefined" ? json_PerusahaanKelapaSawit_2 : { type: "FeatureCollection", features: [] };
-  var selectedMins = "all";
-  var showIso = true;
-  var isoLayer = null;
-  var millLayer = null;
-  function renderIsochrones() {
-    if (isoLayer) { map.removeLayer(isoLayer); isoLayer = null; }
-    if (!showIso) { return; }
-    var sorted = isoData.features.filter(function (f) {
+var counterEl = document.getElementById("counter");
+var map = L.map("map", { zoomControl: false, minZoom: 1, maxZoom: 20 }).setView([-2.8857, 107.848], 10);
+L.control.zoom({ position: "bottomleft" }).addTo(map);
+var satHost = ["mt1", "google", "com"].join(".");
+var osmHost = ["tile", "openstreetmap", "org"].join(".");
+var basemaps = {
+  satelit: L.tileLayer("https://" + satHost + "/vt/lyrs=s&x={x}&y={y}&z={z}", { maxZoom: 20, maxNativeZoom: 19, attribution: "Google Satellite" }),
+  terang: L.tileLayer("https://" + osmHost + "/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "OpenStreetMap" })
+};
+var activeBasemap = "satelit";
+basemaps.satelit.addTo(map);
+var colorMap = { "20": "#2563eb", "40": "#10b981", "60": "#ec4899" };
+var infoCard = document.getElementById("infoCard");
+function showCard(b, t, d) {
+  document.getElementById("infoBadge").textContent = b;
+  document.getElementById("infoTitle").textContent = t;
+  document.getElementById("infoDesc").textContent = d || "Tidak ada keterangan tambahan.";
+  infoCard.classList.add("open");
+}
+document.getElementById("closeCard").onclick = function () { infoCard.classList.remove("open"); };
+map.on("click", function () { infoCard.classList.remove("open"); });
+var isoData = typeof json_WaktutempuhkePabrikmenit_1 !== "undefined" ? json_WaktutempuhkePabrikmenit_1 : { type: "FeatureCollection", features: [] };
+var millData = typeof json_PerusahaanKelapaSawit_2 !== "undefined" ? json_PerusahaanKelapaSawit_2 : { type: "FeatureCollection", features: [] };
+var selectedMins = "all", showIso = true, isoLayer = null, millLayer = null;
+function renderIso() {
+  if (isoLayer) { map.removeLayer(isoLayer); isoLayer = null; }
+  if (!showIso) { return; }
+  var sorted = isoData.features.filter(function (f) {
+    var v = f.properties && f.properties.AA_MINS != null ? String(f.properties.AA_MINS) : "";
+    return selectedMins === "all" || v === selectedMins;
+  }).slice().sort(function (a, b) {
+    return Number((b.properties && b.properties.AA_MINS) || 0) - Number((a.properties && a.properties.AA_MINS) || 0);
+  });
+  isoLayer = L.geoJSON({ type: "FeatureCollection", features: sorted }, {
+    style: function (f) {
       var v = f.properties && f.properties.AA_MINS != null ? String(f.properties.AA_MINS) : "";
-      return selectedMins === "all" || v === selectedMins;
-    }).slice().sort(function (a, b) {
-      return Number((b.properties && b.properties.AA_MINS) || 0) - Number((a.properties && a.properties.AA_MINS) || 0);
-    });
-    isoLayer = L.geoJSON({ type: "FeatureCollection", features: sorted }, {
-      style: function (f) {
-        var v = f.properties && f.properties.AA_MINS != null ? String(f.properties.AA_MINS) : "";
-        return { stroke: true, color: "#ffffff", weight: 0.9, opacity: 0.65, fillColor: colorMap[v] || "#64748b", fillOpacity: 0.42 };
-      },
-      onEachFeature: function (f, layer) {
-        layer.on("mouseover", function (e) { e.target.setStyle({ fillOpacity: 0.68, weight: 1.8 }); });
-        layer.on("mouseout", function (e) { isoLayer.resetStyle(e.target); });
-        layer.on("click", function (e) {
-          L.DomEvent.stopPropagation(e);
-          var m = f.properties && f.properties.AA_MINS != null ? f.properties.AA_MINS : "-";
-          showCard("Isochrone Waktu Tempuh", m + " menit ke pabrik", "Zona jangkauan perjalanan berdasarkan jaringan jalan.");
-          map.fitBounds(e.target.getBounds());
-        });
-      }
-    }).addTo(map);
-    if (millLayer) { millLayer.bringToFront(); }
-  }
-  var datalist = document.getElementById("pabrikList");
-  var millIndex = {};
-  millLayer = L.geoJSON(millData, {
-    pointToLayer: function (f, latlng) {
-      var nama = f.properties && f.properties.Nama ? f.properties.Nama : "";
-      if (nama && !millIndex[nama]) {
-        millIndex[nama] = { latlng: latlng, props: f.properties };
-        var opt = document.createElement("option");
-        opt.value = nama;
-        datalist.appendChild(opt);
-      }
-      return L.circleMarker(latlng, { radius: 6, color: "#ffffff", weight: 2, fillColor: "#0f172a", fillOpacity: 0.95 });
+      return { stroke: true, color: "#ffffff", weight: 0.9, opacity: 0.65, fillColor: colorMap[v] || "#64748b", fillOpacity: 0.42 };
     },
     onEachFeature: function (f, layer) {
-      layer.on("mouseover", function (e) { e.target.setRadius(8); });
-      layer.on("mouseout", function (e) { e.target.setRadius(6); });
+      layer.on("mouseover", function (e) { e.target.setStyle({ fillOpacity: 0.68, weight: 1.8 }); });
+      layer.on("mouseout", function (e) { isoLayer.resetStyle(e.target); });
       layer.on("click", function (e) {
         L.DomEvent.stopPropagation(e);
-        var p = f.properties || {};
-        showCard("Perusahaan Kelapa Sawit", p.Nama || "Tanpa nama", p.Alamat || "Alamat belum tercatat.");
-        map.flyTo(e.latlng, Math.max(map.getZoom(), 13), { duration: 0.6 });
+        var m = f.properties && f.properties.AA_MINS != null ? f.properties.AA_MINS : "-";
+        showCard("Isochrone Waktu Tempuh", m + " menit ke pabrik", "Zona jangkauan perjalanan berdasarkan jaringan jalan.");
+        map.fitBounds(e.target.getBounds());
       });
     }
   }).addTo(map);
-  counterEl.textContent = millData.features.length + " pabrik · " + isoData.features.length + " zona isochrone";
-  var isoToggleBtn = document.getElementById("isoToggleBtn");
-  Array.prototype.forEach.call(document.querySelectorAll(".chip[data-mins]"), function (btn) {
-    btn.onclick = function () {
-      Array.prototype.forEach.call(document.querySelectorAll(".chip[data-mins]"), function (b) { b.classList.remove("active"); });
-      btn.classList.add("active");
-      selectedMins = btn.getAttribute("data-mins");
-      showIso = true;
-      isoToggleBtn.classList.add("active");
-      renderIsochrones();
-    };
-  });
-  isoToggleBtn.onclick = function () {
-    showIso = !showIso;
-    isoToggleBtn.classList.toggle("active", showIso);
-    renderIsochrones();
-  };
-  document.getElementById("searchBox").onchange = function (e) {
-    var hit = millIndex[e.target.value.trim()];
-    if (!hit) { return; }
-    showCard("Perusahaan Kelapa Sawit", hit.props.Nama || "Tanpa nama", hit.props.Alamat || "Alamat belum tercatat.");
-    map.flyTo(hit.latlng, 14, { duration: 0.7 });
-  };
-  var basemapBtn = document.getElementById("basemapBtn");
-  basemapBtn.onclick = function () {
-    map.removeLayer(basemaps[activeBasemap]);
-    activeBasemap = activeBasemap === "satelit" ? "terang" : "satelit";
-    basemaps[activeBasemap].addTo(map);
-    basemapBtn.textContent = activeBasemap === "satelit" ? "Satelit" : "Terang";
-  };
-  renderIsochrones();
-  if (isoLayer && isoLayer.getBounds().isValid()) { map.fitBounds(isoLayer.getBounds()); }
-} catch (err) {
-  } catch (err) {
-  document.getElementById("counter").textContent = "Error: " + err.message;
+  if (millLayer) { millLayer.bringToFront(); }
 }
+var datalist = document.getElementById("pabrikList"), millIndex = {};
+millLayer = L.geoJSON(millData, {
+  pointToLayer: function (f, latlng) {
+    var nama = f.properties && f.properties.Nama ? f.properties.Nama : "";
+    if (nama && !millIndex[nama]) {
+      millIndex[nama] = { latlng: latlng, props: f.properties };
+      var opt = document.createElement("option");
+      opt.value = nama;
+      datalist.appendChild(opt);
+    }
+    return L.circleMarker(latlng, { radius: 6, color: "#ffffff", weight: 2, fillColor: "#0f172a", fillOpacity: 0.95 });
+  },
+  onEachFeature: function (f, layer) {
+    layer.on("mouseover", function (e) { e.target.setRadius(8); });
+    layer.on("mouseout", function (e) { e.target.setRadius(6); });
+    layer.on("click", function (e) {
+      L.DomEvent.stopPropagation(e);
+      var p = f.properties || {};
+      showCard("Perusahaan Kelapa Sawit", p.Nama || "Tanpa nama", p.Alamat || "Alamat belum tercatat.");
+      map.flyTo(e.latlng, Math.max(map.getZoom(), 13), { duration: 0.6 });
+    });
+  }
+}).addTo(map);
+counterEl.textContent = millData.features.length + " pabrik · " + isoData.features.length + " zona isochrone";
+var isoToggleBtn = document.getElementById("isoToggleBtn");
+Array.prototype.forEach.call(document.querySelectorAll(".chip[data-mins]"), function (btn) {
+  btn.onclick = function () {
+    Array.prototype.forEach.call(document.querySelectorAll(".chip[data-mins]"), function (b) { b.classList.remove("active"); });
+    btn.classList.add("active");
+    selectedMins = btn.getAttribute("data-mins");
+    showIso = true;
+    isoToggleBtn.classList.add("active");
+    renderIso();
+  };
+});
+isoToggleBtn.onclick = function () {
+  showIso = !showIso;
+  isoToggleBtn.classList.toggle("active", showIso);
+  renderIso();
+};
+document.getElementById("searchBox").onchange = function (e) {
+  var hit = millIndex[e.target.value.trim()];
+  if (!hit) { return; }
+  showCard("Perusahaan Kelapa Sawit", hit.props.Nama || "Tanpa nama", hit.props.Alamat || "Alamat belum tercatat.");
+  map.flyTo(hit.latlng, 14, { duration: 0.7 });
+};
+var basemapBtn = document.getElementById("basemapBtn");
+basemapBtn.onclick = function () {
+  map.removeLayer(basemaps[activeBasemap]);
+  activeBasemap = activeBasemap === "satelit" ? "terang" : "satelit";
+  basemaps[activeBasemap].addTo(map);
+  basemapBtn.textContent = activeBasemap === "satelit" ? "Satelit" : "Terang";
+};
+renderIso();
+if (isoLayer && isoLayer.getBounds().isValid()) { map.fitBounds(isoLayer.getBounds()); }
 </script>
 </body>
 </html>
