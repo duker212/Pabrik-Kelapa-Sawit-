@@ -9,8 +9,8 @@ var map = L.map("map", {
 
 L.control.zoom({ position: "bottomleft" }).addTo(map);
 
-var satHost = "https://google.com";
-var osmHost = "tile.openstreetmap.org";
+var satHost = ["mt1", "google", "com"].join(".");
+var osmHost = ["tile", "openstreetmap", "org"].join(".");
 
 var basemaps = {
   satelit: L.tileLayer("https://" + satHost + "/vt/lyrs=s&x={x}&y={y}&z={z}", {
@@ -95,7 +95,11 @@ function renderIsochrones() {
         L.DomEvent.stopPropagation(e);
         var mins = feature.properties && feature.properties.AA_MINS != null ? feature.properties.AA_MINS : "-";
         showCard("Zona Waktu Tempuh", mins + " menit ke pabrik", "Area jangkauan perjalanan berdasarkan jaringan jalan.");
-        map.flyToBounds(e.target.getBounds(), { padding:, duration: 0.6 });
+        map.flyToBounds(e.target.getBounds(), {
+          paddingTopLeft:,
+          paddingBottomRight:,
+          duration: 0.6
+        });
       });
     }
   }).addTo(map);
