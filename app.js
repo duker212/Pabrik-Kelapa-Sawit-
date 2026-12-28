@@ -2,10 +2,7 @@ var map = L.map("map", {
   zoomControl: false,
   minZoom: 1,
   maxZoom: 20
-}).fitBounds([
-  [-3.124247339892785, 107.58464467867864],
-  [-2.6472076269763662, 108.11133546375575]
-]);
+}).setView([-2.8857, 107.848], 10);
 
 L.control.zoom({ position: "bottomleft" }).addTo(map);
 
@@ -95,11 +92,7 @@ function renderIsochrones() {
         L.DomEvent.stopPropagation(e);
         var mins = feature.properties && feature.properties.AA_MINS != null ? feature.properties.AA_MINS : "-";
         showCard("Zona Waktu Tempuh", mins + " menit ke pabrik", "Area jangkauan perjalanan berdasarkan jaringan jalan.");
-        map.flyToBounds(e.target.getBounds(), {
-          paddingTopLeft:,
-          paddingBottomRight:,
-          duration: 0.6
-        });
+        map.fitBounds(e.target.getBounds());
       });
     }
   }).addTo(map);
