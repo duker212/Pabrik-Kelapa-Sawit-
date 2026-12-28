@@ -6,209 +6,38 @@
   <title>Pabrik Kelapa Sawit</title>
   <link rel="stylesheet" href="css/leaflet.css" />
   <style>
-    :root {
-      --glass-bg: rgba(255, 255, 255, 0.78);
-      --glass-border: rgba(255, 255, 255, 0.55);
-      --text-main: #0f172a;
-      --text-muted: #475569;
-      --accent: #0f172a;
-      --shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
-      --radius: 16px;
-    }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html, body, #map {
-      width: 100%;
-      height: 100vh;
-      height: 100dvh;
-      overflow: hidden;
-      background: #e2e8f0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      color: var(--text-main);
-    }
-
-    .glass {
-      background: var(--glass-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--shadow);
-      border-radius: var(--radius);
-    }
-
-    .top-bar {
-      position: fixed;
-      top: 14px;
-      left: 14px;
-      right: 14px;
-      z-index: 1000;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      pointer-events: none;
-    }
-
+    html, body, #map { width: 100%; height: 100vh; height: 100dvh; overflow: hidden; background: #e2e8f0; font-family: system-ui, -apple-system, sans-serif; color: #0f172a; }
+    .glass { background: rgba(255,255,255,0.8); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.6); box-shadow: 0 10px 30px rgba(15,23,42,0.14); border-radius: 16px; }
+    .top-bar { position: fixed; top: 14px; left: 14px; right: 14px; z-index: 1000; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; pointer-events: none; }
     .top-bar > * { pointer-events: auto; }
-
-    .brand {
-      padding: 10px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .brand h1 {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .brand span {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      padding: 6px;
-    }
-
-    .chip {
-      border: 0;
-      background: transparent;
-      color: var(--text-main);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 7px 11px;
-      border-radius: 999px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: background 0.18s ease, color 0.18s ease;
-    }
-
-    .chip:hover { background: rgba(15, 23, 42, 0.08); }
-    .chip.active { background: var(--accent); color: #ffffff; }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .divider {
-      width: 1px;
-      height: 18px;
-      background: rgba(15, 23, 42, 0.14);
-      margin: 0 2px;
-    }
-
-    .search-input {
-      border: 0;
-      outline: none;
-      background: rgba(255, 255, 255, 0.65);
-      color: var(--text-main);
-      font-size: 12px;
-      padding: 7px 12px;
-      border-radius: 999px;
-      width: 165px;
-    }
-
-    .info-card {
-      position: fixed;
-      right: 14px;
-      bottom: 18px;
-      z-index: 1000;
-      width: min(320px, calc(100vw - 28px));
-      padding: 14px 16px;
-      transform: translateY(16px);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-
-    .info-card.open {
-      transform: translateY(0);
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .info-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      margin-bottom: 6px;
-    }
-
-    .badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .close-btn {
-      border: 0;
-      background: rgba(15, 23, 42, 0.08);
-      color: var(--text-main);
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      cursor: pointer;
-      font-size: 14px;
-      line-height: 1;
-    }
-
-    .info-title {
-      font-size: 15px;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .info-desc {
-      font-size: 13px;
-      color: var(--text-muted);
-      line-height: 1.45;
-    }
-
-    .leaflet-control-attribution {
-      background: rgba(255, 255, 255, 0.65) !important;
-      backdrop-filter: blur(6px);
-      font-size: 10px !important;
-    }
-
-    @media (max-width: 640px) {
-      .info-card {
-        left: 14px;
-        right: 14px;
-        bottom: 14px;
-        width: auto;
-      }
-      .search-input { width: 130px; }
-    }
+    .brand { padding: 10px 14px; }
+    .brand h1 { font-size: 15px; font-weight: 700; }
+    .brand span { font-size: 12px; color: #475569; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px; }
+    .chip { border: 0; background: transparent; color: #0f172a; font-size: 12px; font-weight: 600; padding: 7px 11px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .chip:hover { background: rgba(15,23,42,0.08); }
+    .chip.active { background: #0f172a; color: #fff; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .divider { width: 1px; height: 18px; background: rgba(15,23,42,0.14); }
+    .search-input { border: 0; outline: none; background: rgba(255,255,255,0.7); font-size: 12px; padding: 7px 12px; border-radius: 999px; width: 160px; }
+    .info-card { position: fixed; right: 14px; bottom: 18px; z-index: 1000; width: min(320px, calc(100vw - 28px)); padding: 14px 16px; transform: translateY(16px); opacity: 0; pointer-events: none; transition: 0.2s ease; }
+    .info-card.open { transform: translateY(0); opacity: 1; pointer-events: auto; }
+    .info-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .badge { font-size: 11px; font-weight: 600; color: #475569; text-transform: uppercase; }
+    .close-btn { border: 0; background: rgba(15,23,42,0.08); width: 24px; height: 24px; border-radius: 50%; cursor: pointer; }
+    .info-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .info-desc { font-size: 13px; color: #475569; line-height: 1.45; }
   </style>
 </head>
 <body>
   <div id="map"></div>
-
   <header class="top-bar">
     <div class="brand glass">
       <h1>Pabrik Kelapa Sawit</h1>
       <span id="counter">Memuat data…</span>
     </div>
-
-    <nav class="controls glass" aria-label="Filter waktu tempuh">
+    <nav class="controls glass">
       <button class="chip active" data-mins="all">Semua</button>
       <button class="chip" data-mins="20"><i class="dot" style="background:#2563eb"></i>20 mnt</button>
       <button class="chip" data-mins="40"><i class="dot" style="background:#10b981"></i>40 mnt</button>
@@ -216,145 +45,20 @@
       <span class="divider"></span>
       <input id="searchBox" class="search-input" type="search" list="pabrikList" placeholder="Cari pabrik…" />
       <datalist id="pabrikList"></datalist>
-      <button id="basemapBtn" class="chip" title="Ganti basemap">Satelit</button>
+      <button id="basemapBtn" class="chip">Satelit</button>
     </nav>
   </header>
-
-  <aside id="infoCard" class="info-card glass" aria-live="polite">
+  <aside id="infoCard" class="info-card glass">
     <div class="info-head">
       <span id="infoBadge" class="badge">Detail</span>
-      <button id="closeCard" class="close-btn" aria-label="Tutup">&times;</button>
+      <button id="closeCard" class="close-btn">&times;</button>
     </div>
     <h2 id="infoTitle" class="info-title"></h2>
     <p id="infoDesc" class="info-desc"></p>
   </aside>
-
   <script src="js/leaflet.js"></script>
   <script src="data/WaktutempuhkePabrikmenit_1.js"></script>
   <script src="data/PerusahaanKelapaSawit_2.js"></script>
-  <script>
-    const sw = L.latLng(-3.124247339892785, 107.58464467867864);
-    const ne = L.latLng(-2.6472076269763662, 108.11133546375575);
-    const map = L.map("map", {
-      zoomControl: false,
-      minZoom: 1,
-      maxZoom: 20
-    }).fitBounds(L.latLngBounds(sw, ne));
-
-    L.control.zoom({ position: "bottomleft" }).addTo(map);
-
-    const satUrl = "https:/" + "/https://google.com{x}&y={y}&z={z}";
-    const osmUrl = "https:/" + "/tile.openstreetmap.org/{z}/{x}/{y}.png";
-
-    const basemaps = {
-      satelit: L.tileLayer(satUrl, {
-        maxZoom: 20,
-        maxNativeZoom: 19,
-        attribution: "Google Satellite"
-      }),
-      terang: L.tileLayer(osmUrl, {
-        maxZoom: 19,
-        attribution: "&copy; OpenStreetMap"
-      })
-    };
-
-    let activeBasemap = "satelit";
-    basemaps.satelit.addTo(map);
-
-    const colorMap = {
-      "20": "#2563eb",
-      "40": "#10b981",
-      "60": "#ec4899"
-    };
-
-    const infoCard = document.getElementById("infoCard");
-    const infoBadge = document.getElementById("infoBadge");
-    const infoTitle = document.getElementById("infoTitle");
-    const infoDesc = document.getElementById("infoDesc");
-
-    function showCard(badge, title, desc) {
-      infoBadge.textContent = badge;
-      infoTitle.textContent = title;
-      infoDesc.textContent = desc || "Tidak ada keterangan tambahan.";
-      infoCard.classList.add("open");
-    }
-
-    document.getElementById("closeCard").addEventListener("click", function () {
-      infoCard.classList.remove("open");
-    });
-
-    map.on("click", function () {
-      infoCard.classList.remove("open");
-    });
-
-    const isoData = typeof json_WaktutempuhkePabrikmenit_1 !== "undefined"
-      ? json_WaktutempuhkePabrikmenit_1
-      : { type: "FeatureCollection", features: [] };
-
-    const millData = typeof json_PerusahaanKelapaSawit_2 !== "undefined"
-      ? json_PerusahaanKelapaSawit_2
-      : { type: "FeatureCollection", features: [] };
-
-    let selectedMins = "all";
-    let isoLayer = null;
-    let millLayer = null;
-
-    function renderIsochrones() {
-      if (isoLayer) map.removeLayer(isoLayer);
-
-      const filtered = {
-        type: "FeatureCollection",
-        features: isoData.features.filter(function (f) {
-          const val = String(f.properties && f.properties.AA_MINS != null ? f.properties.AA_MINS : "");
-          return selectedMins === "all" || val === selectedMins;
-        })
-      };
-
-      isoLayer = L.geoJSON(filtered, {
-        style: function (feature) {
-          const val = String(feature.properties && feature.properties.AA_MINS != null ? feature.properties.AA_MINS : "");
-          return {
-            stroke: true,
-            color: "#ffffff",
-            weight: 0.7,
-            opacity: 0.5,
-            fillColor: colorMap[val] || "#64748b",
-            fillOpacity: 0.42
-          };
-        },
-        onEachFeature: function (feature, layer) {
-          layer.on({
-            mouseover: function (e) {
-              e.target.setStyle({ fillOpacity: 0.68, weight: 1.5 });
-            },
-            mouseout: function (e) {
-              isoLayer.resetStyle(e.target);
-            },
-            click: function (e) {
-              L.DomEvent.stopPropagation(e);
-              const mins = feature.properties && feature.properties.AA_MINS != null ? feature.properties.AA_MINS : "-";
-              showCard(
-                "Zona Waktu Tempuh",
-                mins + " menit ke pabrik",
-                "Area jangkauan perjalanan berdasarkan jaringan jalan."
-              );
-              map.flyToBounds(e.target.getBounds(), {
-                padding: L.point(30, 30),
-                duration: 0.6
-              });
-            }
-          });
-        }
-      }).addTo(map);
-
-      if (millLayer) millLayer.bringToFront();
-    }
-
-    const datalist = document.getElementById("pabrikList");
-    const millIndex = new Map();
-
-    millLayer = L.geoJSON(millData, {
-      pointToLayer: function (feature, latlng) {
-        const nama = feature.properties ? feature.properties.Nama : "";
-        if (nama && !millIndex.has(nama)) {
-          millIndex.set(nama, { latlng: latlng, props: feature.properties });
+  <script src="app.js"></script>
+</body>
+</html>
